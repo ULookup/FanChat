@@ -52,7 +52,7 @@ services:
     ports:
       - "127.0.0.1:9092:9092"
     environment:
-      CLUSTER_ID: fanchat-kraft-cluster
+      CLUSTER_ID: FzFF-W38SbOZjUBmjaFRTg
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: "broker,controller"
       KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093"
