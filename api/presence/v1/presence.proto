@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package fanchat.presence.v1;
+
+option go_package = "github.com/ulookup/fanchat/api/presence/v1;presencev1";
+
+message HeartbeatReq {
+  int64 uid = 1;
+  string gateway_addr = 2;
+  int64 ts_ms = 3;
+}
+message HeartbeatResp {
+  int64 server_ts_ms = 1;
+}
+
+message GetOnlineReq {
+  repeated int64 uids = 1;
+}
+message GetOnlineResp {
+  // uid -> gateway_addr; absent means offline
+  map<int64, string> online = 1;
+}
+
+message SetOnlineReq {
+  int64 uid = 1;
+  string gateway_addr = 2;
+  int32 ttl_sec = 3;
+}
+message SetOnlineResp {}
+
+service PresenceService {
+  rpc Heartbeat(HeartbeatReq) returns (HeartbeatResp);
+  rpc GetOnline(GetOnlineReq) returns (GetOnlineResp);
+  rpc SetOnline(SetOnlineReq) returns (SetOnlineResp);
+}

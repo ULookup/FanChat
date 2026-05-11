@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package fanchat.auth.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/ulookup/fanchat/api/auth/v1;authv1";
+
+message RegisterReq {
+  string username = 1;
+  string password = 2;
+  string nickname = 3;
+  string email = 4;
+  string phone = 5;
+}
+
+message RegisterResp {
+  int64 uid = 1;
+}
+
+message LoginReq {
+  string username = 1;
+  string password = 2;
+  string device_id = 3;
+  string device_type = 4; // web / ios / android / desktop
+}
+
+message LoginResp {
+  int64 uid = 1;
+  string access_token = 2;
+  string refresh_token = 3;
+  int64 expires_at = 4;
+}
+
+message RefreshReq {
+  string refresh_token = 1;
+}
+
+message RefreshResp {
+  string access_token = 1;
+  int64 expires_at = 2;
+}
+
+message LogoutReq {
+  string access_token = 1;
+}
+
+message LogoutResp {}
+
+message VerifyTokenReq {
+  string access_token = 1;
+}
+
+message VerifyTokenResp {
+  int64 uid = 1;
+  bool valid = 2;
+  int64 expires_at = 3;
+}
+
+service AuthService {
+  rpc Register(RegisterReq) returns (RegisterResp) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/register"
+      body: "*"
+    };
+  }
+  rpc Login(LoginReq) returns (LoginResp) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/login"
+      body: "*"
+    };
+  }
+  rpc Refresh(RefreshReq) returns (RefreshResp) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/refresh"
+      body: "*"
+    };
+  }
+  rpc Logout(LogoutReq) returns (LogoutResp) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/logout"
+      body: "*"
+    };
+  }
+  rpc VerifyToken(VerifyTokenReq) returns (VerifyTokenResp);
+}

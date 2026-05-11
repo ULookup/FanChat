@@ -1,0 +1,57 @@
+# golangci-lint config for FanChat.
+# Aligned with CLAUDE.md §4 — keep strict enough to catch common Go footguns,
+# but not so noisy that it blocks scaffolding work.
+
+run:
+  timeout: 5m
+  tests: true
+  go: "1.22"
+
+linters:
+  disable-all: true
+  enable:
+    - govet
+    - errcheck
+    - staticcheck
+    - revive
+    - gosimple
+    - ineffassign
+    - unused
+    - gofmt
+    - goimports
+
+linters-settings:
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment  # too noisy for scaffold proto structs
+  revive:
+    severity: warning
+    rules:
+      - name: var-naming
+      - name: exported
+        arguments: ["checkPrivateReceivers"]
+      - name: unused-parameter
+        disabled: true   # placeholder stubs intentionally ignore args
+      - name: package-comments
+      - name: error-return
+      - name: error-strings
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+        - govet
+    # Generated protobuf / grpc / grpc-gateway code.
+    - path: \.pb\.go
+      linters:
+        - all
+    - path: _grpc\.pb\.go
+      linters:
+        - all
+    - path: \.pb\.gw\.go
+      linters:
+        - all
+  max-issues-per-linter: 0
+  max-same-issues: 0

@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package fanchat.ws.v1;
+
+option go_package = "github.com/ulookup/fanchat/api/ws/v1;wsv1";
+
+// FrameType enumerates the WebSocket control / data frames.
+// Bytes 0..6 are reserved; do not reuse discontinued values.
+enum FrameType {
+  PING = 0;
+  PONG = 1;
+  SEND = 2;
+  ACK = 3;
+  PUSH = 4;
+  NOTIFY = 5;
+  SYNC = 6;
+}
+
+// Frame is the outermost envelope over the WebSocket connection.
+// `payload` is decoded according to `type`.
+message Frame {
+  FrameType type = 1;
+  string seq = 2;      // client-side frame seq, echoed on ACK/PONG
+  bytes payload = 3;   // opaque; see type-specific payloads below
+}
+
+// --- payload types ---
+
+message SendPayload {
+  int64 conv_id = 1;
+  string client_msg_id = 2;
+  int32 type = 3;      // fanchat.common.v1.MessageType as int
+  bytes content = 4;
+}
+
+message AckPayload {
+  string client_msg_id = 1;
+  int64 server_msg_id = 2;
+  int64 seq = 3;
+  int64 created_at = 4;
+}
+
+message PushPayload {
+  int64 server_msg_id = 1;
+  int64 conv_id = 2;
+  int64 sender_id = 3;
+  int64 seq = 4;
+  int32 type = 5;
+  bytes content = 6;
+  int64 created_at = 7;
+}
+
+message SyncPayload {
+  int64 conv_id = 1;
+  int64 from_seq = 2;
+}
+
+message NotifyPayload {
+  string kind = 1;
+  bytes payload = 2;
+}

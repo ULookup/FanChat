@@ -1,0 +1,292 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "msg/v1/msg.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MsgService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/conversations/{convId}/messages": {
+      "get": {
+        "operationId": "MsgService_PullMessages",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PullMessagesResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "convId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "fromSeq",
+            "description": "exclusive",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "MsgService"
+        ]
+      }
+    },
+    "/api/v1/conversations/{convId}/read": {
+      "post": {
+        "operationId": "MsgService_MarkRead",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1MarkReadResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "convId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MsgServiceMarkReadBody"
+            }
+          }
+        ],
+        "tags": [
+          "MsgService"
+        ]
+      }
+    },
+    "/api/v1/messages/{serverMsgId}/recall": {
+      "post": {
+        "operationId": "MsgService_RecallMessage",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RecallMessageResp"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "serverMsgId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MsgServiceRecallMessageBody"
+            }
+          }
+        ],
+        "tags": [
+          "MsgService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "MsgServiceMarkReadBody": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "format": "int64"
+        },
+        "upToSeq": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "MsgServiceRecallMessageBody": {
+      "type": "object",
+      "properties": {
+        "operatorUid": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1MarkReadResp": {
+      "type": "object"
+    },
+    "v1Message": {
+      "type": "object",
+      "properties": {
+        "serverMsgId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "convId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "senderId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "seq": {
+          "type": "string",
+          "format": "int64",
+          "title": "intra-conversation sequence"
+        },
+        "clientMsgId": {
+          "type": "string",
+          "title": "client-generated idempotency key"
+        },
+        "type": {
+          "$ref": "#/definitions/v1MessageType"
+        },
+        "content": {
+          "type": "string",
+          "format": "byte",
+          "title": "opaque payload, shape depends on type"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "0=normal 1=recalled"
+        }
+      },
+      "description": "Message is the canonical message model stored in message_{00..15} tables."
+    },
+    "v1MessageType": {
+      "type": "string",
+      "enum": [
+        "MSG_TEXT",
+        "MSG_IMAGE",
+        "MSG_FILE",
+        "MSG_VOICE",
+        "MSG_VIDEO",
+        "MSG_SYSTEM",
+        "MSG_RECALL"
+      ],
+      "default": "MSG_TEXT",
+      "description": "MessageType enumerates the content kinds a single message may carry.\nKeep values stable across versions; only append new values."
+    },
+    "v1PullMessagesResp": {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Message"
+          }
+        },
+        "hasMore": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v1RecallMessageResp": {
+      "type": "object"
+    },
+    "v1SendMessageResp": {
+      "type": "object",
+      "properties": {
+        "serverMsgId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "seq": {
+          "type": "string",
+          "format": "int64"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    }
+  }
+}

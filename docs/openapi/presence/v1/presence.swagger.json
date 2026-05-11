@@ -1,0 +1,73 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "presence/v1/presence.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "PresenceService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {},
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1GetOnlineResp": {
+      "type": "object",
+      "properties": {
+        "online": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "uid -\u003e gateway_addr; absent means offline"
+        }
+      }
+    },
+    "v1HeartbeatResp": {
+      "type": "object",
+      "properties": {
+        "serverTsMs": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1SetOnlineResp": {
+      "type": "object"
+    }
+  }
+}

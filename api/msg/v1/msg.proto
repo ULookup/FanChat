@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package fanchat.msg.v1;
+
+import "google/api/annotations.proto";
+import "common/v1/common.proto";
+
+option go_package = "github.com/ulookup/fanchat/api/msg/v1;msgv1";
+
+// Message is the canonical message model stored in message_{00..15} tables.
+message Message {
+  int64 server_msg_id = 1;
+  int64 conv_id = 2;
+  int64 sender_id = 3;
+  int64 seq = 4;                        // intra-conversation sequence
+  string client_msg_id = 5;             // client-generated idempotency key
+  fanchat.common.v1.MessageType type = 6;
+  bytes content = 7;                    // opaque payload, shape depends on type
+  int64 created_at = 8;
+  int32 status = 9;                     // 0=normal 1=recalled
+}
+
+message SendMessageReq {
+  int64 sender_id = 1;
+  int64 conv_id = 2;
+  string client_msg_id = 3;
+  fanchat.common.v1.MessageType type = 4;
+  bytes content = 5;
+}
+
+message SendMessageResp {
+  int64 server_msg_id = 1;
+  int64 seq = 2;
+  int64 created_at = 3;
+}
+
+message PullMessagesReq {
+  int64 conv_id = 1;
+  int64 from_seq = 2;   // exclusive
+  int32 limit = 3;
+}
+
+message PullMessagesResp {
+  repeated Message messages = 1;
+  bool has_more = 2;
+}
+
+message RecallMessageReq {
+  int64 operator_uid = 1;
+  int64 server_msg_id = 2;
+}
+
+message RecallMessageResp {}
+
+message MarkReadReq {
+  int64 uid = 1;
+  int64 conv_id = 2;
+  int64 up_to_seq = 3;
+}
+
+message MarkReadResp {}
+
+service MsgService {
+  rpc SendMessage(SendMessageReq) returns (SendMessageResp);
+  rpc PullMessages(PullMessagesReq) returns (PullMessagesResp) {
+    option (google.api.http) = {
+      get: "/api/v1/conversations/{conv_id}/messages"
+    };
+  }
+  rpc RecallMessage(RecallMessageReq) returns (RecallMessageResp) {
+    option (google.api.http) = {
+      post: "/api/v1/messages/{server_msg_id}/recall"
+      body: "*"
+    };
+  }
+  rpc MarkRead(MarkReadReq) returns (MarkReadResp) {
+    option (google.api.http) = {
+      post: "/api/v1/conversations/{conv_id}/read"
+      body: "*"
+    };
+  }
+}

@@ -1,0 +1,22 @@
+# Default config for auth-service.
+# Environment variables win over fields here (see main.go / wire.go).
+
+service:
+  name: auth-service
+  port: 9002          # 0 means "no listen port" (Kafka consumer only)
+  env: dev
+
+# Dependency addresses — overridden at runtime by env vars:
+#   MYSQL_DSN / REDIS_ADDR / KAFKA_BROKERS / ETCD_ENDPOINTS / ES_ADDR / MINIO_ADDR
+deps:
+  mysql: "fanchat:fanchat@tcp(127.0.0.1:3306)/fanchat?charset=utf8mb4&parseTime=True&loc=Local"
+  redis: "127.0.0.1:6379"
+  kafka: ["127.0.0.1:9092"]
+  etcd:  ["127.0.0.1:2379"]
+  es:    "http://127.0.0.1:9200"
+  minio: "127.0.0.1:9000"
+
+observability:
+  otlp_endpoint: "127.0.0.1:4317"     # Jaeger all-in-one
+  log_level: info
+  log_format: json

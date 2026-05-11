@@ -8,6 +8,21 @@
 bin/
 dist/
 build/
+# Stray per-service binaries left behind if someone runs `go build` without -o.
+app/*/gateway-ws
+app/*/gateway-api
+app/*/user-service
+app/*/auth-service
+app/*/friend-service
+app/*/group-service
+app/*/msg-service
+app/*/msg-router
+app/*/presence-service
+app/*/push-service
+app/*/media-service
+app/*/search-service
+app/*/notice-service
+app/*/sync-worker
 
 # Test / coverage
 *.test
@@ -44,6 +59,8 @@ logs/
 *.log
 data/
 .cache/
+# docker-compose persistent volumes
+deploy/compose/data/
 
 # ===== Docker =====
 .docker/

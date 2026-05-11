@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package fanchat.common.v1;
+
+option go_package = "github.com/ulookup/fanchat/api/common/v1;commonv1";
+
+// Empty represents an empty request or response payload.
+message Empty {}
+
+// Pagination is a simple page/size cursor used by list-style RPCs.
+message Pagination {
+  int32 page = 1;
+  int32 size = 2;
+}
+
+// PageResult is returned alongside a repeated data field on list RPCs.
+message PageResult {
+  int64 total = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+// MessageType enumerates the content kinds a single message may carry.
+// Keep values stable across versions; only append new values.
+enum MessageType {
+  MSG_TEXT = 0;
+  MSG_IMAGE = 1;
+  MSG_FILE = 2;
+  MSG_VOICE = 3;
+  MSG_VIDEO = 4;
+  MSG_SYSTEM = 5;
+  MSG_RECALL = 6;
+}

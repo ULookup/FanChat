@@ -1,0 +1,16 @@
+DROP TABLE IF EXISTS `user_msg_inbox_00`;
+DROP TABLE IF EXISTS `user_msg_inbox_01`;
+DROP TABLE IF EXISTS `user_msg_inbox_02`;
+DROP TABLE IF EXISTS `user_msg_inbox_03`;
+DROP TABLE IF EXISTS `user_msg_inbox_04`;
+DROP TABLE IF EXISTS `user_msg_inbox_05`;
+DROP TABLE IF EXISTS `user_msg_inbox_06`;
+DROP TABLE IF EXISTS `user_msg_inbox_07`;
+DROP TABLE IF EXISTS `user_msg_inbox_08`;
+DROP TABLE IF EXISTS `user_msg_inbox_09`;
+DROP TABLE IF EXISTS `user_msg_inbox_10`;
+DROP TABLE IF EXISTS `user_msg_inbox_11`;
+DROP TABLE IF EXISTS `user_msg_inbox_12`;
+DROP TABLE IF EXISTS `user_msg_inbox_13`;
+DROP TABLE IF EXISTS `user_msg_inbox_14`;
+DROP TABLE IF EXISTS `user_msg_inbox_15`;

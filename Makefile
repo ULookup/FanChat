@@ -1,99 +1,153 @@
 # ============================================================
 # FanChat Makefile
 # ============================================================
-# 说明：这是初始化骨架，具体目标由 scaffold-engineer Agent 在 M0 补齐。
-# 规范约定见 CLAUDE.md §6.1。
+# Conventions: see CLAUDE.md §6.1.
+# Multi-module repo driven by go.work. Targets iterate across
+# every module using `go -C <dir>`.
 # ============================================================
 
 SHELL := /bin/bash
 GO    ?= go
 
-# 服务列表（与 app/ 下目录保持一致）
+# Services with a build entrypoint (main.go). signal-service is P2.
 SERVICES := \
   gateway-ws gateway-api \
   user-service auth-service \
   friend-service group-service \
   msg-service msg-router \
-  presence-service media-service \
-  search-service notice-service \
-  signal-service sync-worker
+  presence-service push-service \
+  media-service search-service \
+  notice-service sync-worker
+
+# Every Go module in the workspace (folders that contain go.mod).
+MODULES := api internal \
+  pkg/cache pkg/errs pkg/idempotent pkg/idgen \
+  pkg/lock pkg/mq pkg/sharding pkg/trace \
+  $(addprefix app/,$(SERVICES))
+
+BIN_DIR := bin
 
 .PHONY: help
-help: ## 显示可用命令
-	@grep -E '^[a-zA-Z_.-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+help: ## Show available targets
+	@grep -E '^[a-zA-Z_.%-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 	  awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2}'
 
 # ------------------------------------------------------------
-# 开发环境
+# Local dependencies (docker-compose)
 # ------------------------------------------------------------
 
 .PHONY: up
-up: ## 启动本地依赖（MySQL/Redis/Kafka/ES/MinIO/etcd）
+up: ## Start local deps (MySQL/Redis/Kafka/ES/MinIO/etcd/Jaeger)
 	@docker compose -f deploy/compose/docker-compose.yml up -d
 
 .PHONY: down
-down: ## 停止本地依赖
+down: ## Stop local deps
 	@docker compose -f deploy/compose/docker-compose.yml down
 
 .PHONY: logs
-logs: ## 查看依赖日志
+logs: ## Tail local deps logs
 	@docker compose -f deploy/compose/docker-compose.yml logs -f
 
+.PHONY: compose-config
+compose-config: ## Validate docker-compose syntax
+	@docker compose -f deploy/compose/docker-compose.yml config >/dev/null && echo "docker-compose syntax OK"
+
 # ------------------------------------------------------------
-# 代码生成
+# Code generation
 # ------------------------------------------------------------
 
 .PHONY: proto
-proto: ## 生成 proto -> Go 代码
+proto: ## Generate Go stubs from api/**/*.proto
 	@bash scripts/proto/gen.sh
 
+# ------------------------------------------------------------
+# MySQL migrations (golang-migrate)
+# ------------------------------------------------------------
+
+MYSQL_DSN ?= mysql://fanchat:fanchat@tcp(127.0.0.1:3306)/fanchat?multiStatements=true
+
 .PHONY: migrate
-migrate: ## 执行 MySQL migration
-	@echo "TODO: scaffold-engineer 补齐 migration 工具"
+migrate: ## Apply MySQL migrations up to latest
+	@migrate -source "file://scripts/migration" -database "$(MYSQL_DSN)" up
+
+.PHONY: migrate.down
+migrate.down: ## Roll back a single migration step
+	@migrate -source "file://scripts/migration" -database "$(MYSQL_DSN)" down 1
+
+.PHONY: migrate.version
+migrate.version: ## Show current migration version
+	@migrate -source "file://scripts/migration" -database "$(MYSQL_DSN)" version
 
 # ------------------------------------------------------------
-# 质量门禁
+# Quality gates
 # ------------------------------------------------------------
 
 .PHONY: lint
-lint: ## 运行 golangci-lint
-	@golangci-lint run ./...
+lint: ## Run golangci-lint across every module
+	@set -e; for m in $(MODULES); do \
+	  echo "[lint] $$m"; \
+	  (cd $$m && golangci-lint run --config $(CURDIR)/.golangci.yml ./...); \
+	done
 
 .PHONY: test
-test: ## 单元测试
-	@$(GO) test -race -cover ./...
+test: ## Run unit tests across every module (race + coverage)
+	@set -e; for m in $(MODULES); do \
+	  echo "[test] $$m"; \
+	  (cd $$m && $(GO) test -race -cover ./...); \
+	done
 
 .PHONY: test-integration
-test-integration: ## 集成测试（testcontainers）
-	@$(GO) test -race -tags=integration ./...
+test-integration: ## Integration tests (testcontainers) — tagged
+	@set -e; for m in $(MODULES); do \
+	  (cd $$m && $(GO) test -race -tags=integration ./...); \
+	done
 
 .PHONY: vet
-vet: ## go vet
-	@$(GO) vet ./...
+vet: ## go vet across every module
+	@set -e; for m in $(MODULES); do \
+	  echo "[vet] $$m"; \
+	  (cd $$m && $(GO) vet ./...); \
+	done
+
+.PHONY: fmt
+fmt: ## gofmt -w across every module
+	@for m in $(MODULES); do (cd $$m && gofmt -w .); done
 
 # ------------------------------------------------------------
-# 运行服务（run.<service>）
+# Build
 # ------------------------------------------------------------
 
-run.%: ## 启动单个服务，如 make run.msg-service
-	@$(GO) run ./app/$*
+.PHONY: build
+build: $(addprefix build.,$(SERVICES)) ## Build every service into bin/
+
+build.%: ## Build a single service, e.g. `make build.msg-service`
+	@mkdir -p $(BIN_DIR)
+	@echo "[build] $*"
+	@(cd app/$* && $(GO) build -o $(CURDIR)/$(BIN_DIR)/$* .)
 
 # ------------------------------------------------------------
-# Docker 镜像
+# Run services locally (no containerisation)
 # ------------------------------------------------------------
 
-docker.%: ## 构建服务镜像，如 make docker.msg-service
+run.%: ## Run a service in-process, e.g. `make run.msg-service`
+	@(cd app/$* && $(GO) run .)
+
+# ------------------------------------------------------------
+# Docker images
+# ------------------------------------------------------------
+
+docker.%: ## Build the Docker image for a service
 	@docker build -f deploy/docker/Dockerfile.service \
 	  --build-arg SERVICE=$* \
 	  -t fanchat/$*:latest .
 
 .PHONY: docker-all
-docker-all: $(addprefix docker.,$(SERVICES)) ## 构建所有服务镜像
+docker-all: $(addprefix docker.,$(SERVICES)) ## Build images for every service
 
 # ------------------------------------------------------------
-# 清理
+# Clean
 # ------------------------------------------------------------
 
 .PHONY: clean
-clean: ## 清理构建产物
-	@rm -rf bin/ dist/ coverage.* *.out
+clean: ## Remove bin/ dist/ and coverage output
+	@rm -rf $(BIN_DIR) dist/ coverage.* *.out

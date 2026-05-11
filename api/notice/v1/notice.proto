@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package fanchat.notice.v1;
+
+option go_package = "github.com/ulookup/fanchat/api/notice/v1;noticev1";
+
+message Notice {
+  int64 notice_id = 1;
+  int64 uid = 2;
+  string kind = 3;    // friend_request / group_invite / system ...
+  bytes payload = 4;
+  bool read = 5;
+  int64 created_at = 6;
+}
+
+message SendNoticeReq {
+  int64 uid = 1;
+  string kind = 2;
+  bytes payload = 3;
+}
+message SendNoticeResp {
+  int64 notice_id = 1;
+}
+
+message ListNoticesReq {
+  int64 uid = 1;
+  bool only_unread = 2;
+  int32 page = 3;
+  int32 size = 4;
+}
+message ListNoticesResp {
+  repeated Notice notices = 1;
+  int64 total = 2;
+}
+
+service NoticeService {
+  rpc SendNotice(SendNoticeReq) returns (SendNoticeResp);
+  rpc ListNotices(ListNoticesReq) returns (ListNoticesResp);
+}

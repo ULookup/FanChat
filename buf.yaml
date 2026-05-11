@@ -1,0 +1,25 @@
+version: v2
+modules:
+  - path: api
+lint:
+  use:
+    - STANDARD
+  except:
+    # We prefer flat enum value names (MSG_TEXT not MESSAGE_TYPE_MSG_TEXT).
+    - ENUM_VALUE_PREFIX
+    - ENUM_ZERO_VALUE_SUFFIX
+    - PACKAGE_VERSION_SUFFIX
+    - SERVICE_SUFFIX
+    - FIELD_NOT_REQUIRED
+    - FIELD_LOWER_SNAKE_CASE
+    # We use `FooReq / FooResp` (our house style), not `FooRequest / FooResponse`.
+    - RPC_REQUEST_STANDARD_NAME
+    - RPC_RESPONSE_STANDARD_NAME
+    - RPC_REQUEST_RESPONSE_UNIQUE
+    # Use short package names; directory matches `<pkg>/v1` not `fanchat/<pkg>/v1`.
+    - PACKAGE_DIRECTORY_MATCH
+breaking:
+  use:
+    - FILE
+deps:
+  - buf.build/googleapis/googleapis

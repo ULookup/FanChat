@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package fanchat.media.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/ulookup/fanchat/api/media/v1;mediav1";
+
+message PresignUploadReq {
+  int64 uid = 1;
+  string content_type = 2;
+  int64 size_bytes = 3;
+  string purpose = 4;   // avatar / message / file
+}
+
+message PresignUploadResp {
+  string upload_url = 1;  // pre-signed PUT URL
+  string object_key = 2;  // durable key, used later for download
+  int64 expires_at = 3;
+}
+
+message GetMediaReq {
+  string object_key = 1;
+}
+message GetMediaResp {
+  string download_url = 1;  // pre-signed GET URL
+  int64 expires_at = 2;
+}
+
+service MediaService {
+  rpc PresignUpload(PresignUploadReq) returns (PresignUploadResp) {
+    option (google.api.http) = {
+      post: "/api/v1/media/presign"
+      body: "*"
+    };
+  }
+  rpc GetMedia(GetMediaReq) returns (GetMediaResp) {
+    option (google.api.http) = {
+      get: "/api/v1/media/{object_key}"
+    };
+  }
+}

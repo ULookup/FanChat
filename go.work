@@ -1,0 +1,28 @@
+go 1.22.10
+
+use (
+	./api
+	./internal
+	./app/auth-service
+	./app/friend-service
+	./app/gateway-api
+	./app/gateway-ws
+	./app/group-service
+	./app/media-service
+	./app/msg-router
+	./app/msg-service
+	./app/notice-service
+	./app/presence-service
+	./app/push-service
+	./app/search-service
+	./app/sync-worker
+	./app/user-service
+	./pkg/cache
+	./pkg/errs
+	./pkg/idempotent
+	./pkg/idgen
+	./pkg/lock
+	./pkg/mq
+	./pkg/sharding
+	./pkg/trace
+)

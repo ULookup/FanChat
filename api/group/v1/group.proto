@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package fanchat.group.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/ulookup/fanchat/api/group/v1;groupv1";
+
+message Group {
+  int64 gid = 1;
+  string name = 2;
+  string avatar = 3;
+  int64 owner_uid = 4;
+  string announcement = 5;
+  int32 member_count = 6;
+  int64 created_at = 7;
+}
+
+message GroupMember {
+  int64 gid = 1;
+  int64 uid = 2;
+  string nickname_in_group = 3;
+  int32 role = 4;   // 0=member 1=admin 2=owner
+  int64 joined_at = 5;
+}
+
+message CreateGroupReq {
+  int64 owner_uid = 1;
+  string name = 2;
+  string avatar = 3;
+  repeated int64 init_member_uids = 4;
+}
+message CreateGroupResp {
+  Group group = 1;
+}
+
+message AddMemberReq {
+  int64 gid = 1;
+  int64 operator_uid = 2;
+  repeated int64 uids = 3;
+}
+message AddMemberResp {}
+
+message RemoveMemberReq {
+  int64 gid = 1;
+  int64 operator_uid = 2;
+  int64 target_uid = 3;
+}
+message RemoveMemberResp {}
+
+message GetGroupReq {
+  int64 gid = 1;
+}
+message GetGroupResp {
+  Group group = 1;
+}
+
+message ListMembersReq {
+  int64 gid = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+message ListMembersResp {
+  repeated GroupMember members = 1;
+  int64 total = 2;
+}
+
+service GroupService {
+  rpc CreateGroup(CreateGroupReq) returns (CreateGroupResp) {
+    option (google.api.http) = {
+      post: "/api/v1/groups"
+      body: "*"
+    };
+  }
+  rpc AddMember(AddMemberReq) returns (AddMemberResp) {
+    option (google.api.http) = {
+      post: "/api/v1/groups/{gid}/members"
+      body: "*"
+    };
+  }
+  rpc RemoveMember(RemoveMemberReq) returns (RemoveMemberResp) {
+    option (google.api.http) = {
+      delete: "/api/v1/groups/{gid}/members/{target_uid}"
+    };
+  }
+  rpc GetGroup(GetGroupReq) returns (GetGroupResp) {
+    option (google.api.http) = {
+      get: "/api/v1/groups/{gid}"
+    };
+  }
+  rpc ListMembers(ListMembersReq) returns (ListMembersResp) {
+    option (google.api.http) = {
+      get: "/api/v1/groups/{gid}/members"
+    };
+  }
+}
