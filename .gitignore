@@ -1,0 +1,62 @@
+# ===== Go =====
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+build/
+
+# Test / coverage
+*.test
+*.out
+coverage.txt
+coverage.html
+coverage.xml
+
+# Go workspace fallback
+go.work.sum
+
+# Dependency directories
+vendor/
+
+# ===== IDE / Editor =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ===== Env / Secrets =====
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets/
+
+# ===== Local runtime =====
+tmp/
+logs/
+*.log
+data/
+.cache/
+
+# ===== Docker =====
+.docker/
+
+# ===== Generated =====
+# Proto generated artifacts are committed; uncomment if you change policy
+# *.pb.go
+# *_grpc.pb.go
+# *.pb.gw.go
+
+# ===== OS =====
+Thumbs.db
+ehthumbs.db
+
+# ===== Claude Code local settings =====
+.claude/settings.local.json
